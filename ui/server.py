@@ -630,7 +630,8 @@ def ai_followup_or_prep(mode: str, company: str, role: str, extra: str = "") -> 
             "likely technical & behavioral questions mapped to STAR examples, honest bridge answers for gaps, "
             "and smart questions to ask the interviewer). Return JSON: {markdown}."
         )
-    user = f"Role: {role} at {company}\nStage/Extra: {extra}\n\nArchived Materials:\n{'\n\n'.join(archived)}\n\nProfile:\n{ctx}\n\nPrep Guide:\n{prep_guide[:5000]}"
+    archived_text = "\n\n".join(archived)
+    user = f"Role: {role} at {company}\nStage/Extra: {extra}\n\nArchived Materials:\n{archived_text}\n\nProfile:\n{ctx}\n\nPrep Guide:\n{prep_guide[:5000]}"
     raw = generate_text(system, user, max_tokens=4096)
     return extract_json_block(raw)
 

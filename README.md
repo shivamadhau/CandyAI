@@ -60,7 +60,23 @@ python3 tools/install_portal_clis.py   # Windows: python tools\install_portal_cl
 
 This discovers every portal CLI under `.agents/skills/*/cli/` and runs `bun install` (skipping any manifest with install-time lifecycle scripts). Pass `--dry-run` to preview without installing.
 
-### 3. Set up your profile
+### 3. Launch CandyAI Studio (Web UI) or Claude Code
+
+You can use CandyAI through the **local web UI (`CandyAI Studio`)**, through **Claude Code**, or both on the same workspace files:
+
+```bash
+python3 ui/server.py   # Windows: python ui\server.py
+```
+
+This opens **CandyAI Studio** in your browser (`http://127.0.0.1:8765`) with:
+- **Overview:** Toolchain readiness, KPIs, and interactive pipeline charts.
+- **Jobs & Rank:** Live portal searches and AI fit scoring.
+- **Apply Studio:** Job URL/text intake, salary lookup, AI CV & cover letter drafting/review, LaTeX editing, PDF compilation, and ATS verification.
+- **Tracker & Prep:** Filterable pipeline tracker, AI follow-up drafts, and interview prep packs.
+- **Profile & Docs:** Profile/rubric editor, AI resume import, and `documents/` file manager.
+- **Settings:** Switch between local `claude` CLI (no API key needed) or Anthropic / Gemini / OpenAI API keys (stored locally in gitignored `.env`).
+
+### 4. Set up your profile (CLI alternative)
 
 ```bash
 claude
@@ -126,6 +142,7 @@ CandyAI/
 ├── templates/                         # User-registered custom templates
 ├── documents/                         # Local career source materials (gitignored contents)
 ├── tools/                             # Lint, security guards, PDF/layout verification, sync tools
+├── ui/                                # CandyAI Studio local web server & SPA frontend
 ├── tests/                             # Unit and specification guard tests
 ├── salary_lookup.py                   # Optional local salary benchmarking CLI
 └── SETUP.md                           # Detailed installation & maintenance guide

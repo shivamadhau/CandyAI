@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CandyAI Studio — Career &amp; Application Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="/api/file?path=assets/candyai_logo.jpg" alt="CandyAI" class="brand-logo">
+        <div>
+          <div class="brand-name">CandyAI</div>
+          <div class="brand-sub">Career Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="jobs">Jobs &amp; Rank</button>
+        <button class="nav-item" data-view="apply">Apply Studio</button>
+        <button class="nav-item" data-view="tracker">Tracker &amp; Prep</button>
+        <button class="nav-item" data-view="profile">Profile &amp; Docs</button>
+        <button class="nav-item" data-view="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="ai-pill" class="ai-pill">Checking AI…</div>
+        <div class="workspace-note">Local-first · Private data stays on disk</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-subtitle" class="subtitle">Pipeline health, environment tools, and quick actions</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btn-refresh">Refresh</button>
+          <button class="btn btn-primary" data-jump="apply">+ New Application</button>
+        </div>
+      </header>
+
+      <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+      <!-- OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="card">
+          <div class="card-header">
+            <h2>Environment &amp; Toolchain</h2>
+            <span id="workspace-path" class="mono muted"></span>
+          </div>
+          <div id="health-pills" class="pill-grid"></div>
+        </div>
+
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><h2>Status Breakdown</h2></div>
+            <div id="chart-status" class="chart-box"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Application Funnel</h2></div>
+            <div id="chart-funnel" class="chart-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Recent Applications</h2>
+            <button class="btn btn-ghost" data-jump="tracker">View all →</button>
+          </div>
+          <div id="recent-table"></div>
+        </div>
+      </section>
+
+      <!-- JOBS & RANK -->
+      <section id="view-jobs" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Search Job Portals</h2>
+            <span id="portal-mode-note" class="muted"></span>
+          </div>
+          <form id="search-form" class="form-grid">
+            <label>
+              <span>Portal</span>
+              <select id="search-portal"></select>
+            </label>
+            <label>
+              <span>Role / Keywords</span>
+              <input id="search-query" type="text" placeholder="e.g. AI engineer, backend, data scientist">
+            </label>
+            <label>
+              <span>Location</span>
+              <input id="search-location" type="text" placeholder="e.g. Remote, Bengaluru, London">
+            </label>
+            <label>
+              <span>Workplace</span>
+              <select id="search-remote">
+                <option value="">Any</option>
+                <option value="remote">Remote</option>
+                <option value="hybrid">Hybrid</option>
+                <option value="onsite">Onsite</option>
+              </select>
+            </label>
+            <label>
+              <span>Posted within (days)</span>
+              <select id="search-jobage">
+                <option value="">Any time</option>
+                <option value="1">1 day</option>
+                <option value="7">7 days</option>
+                <option value="14">14 days</option>
+                <option value="30">30 days</option>
+              </select>
+            </label>
+            <label>
+              <span>Limit</span>
+              <input id="search-limit" type="number" min="1" max="50" value="15">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-search">Search Portals</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Results <span id="results-count" class="badge">0</span></h2>
+            <div class="tabs-inline">
+              <button class="chip active" data-jobs-tab="live">Live Results</button>
+              <button class="chip" data-jobs-tab="seen">Saved / Ranked</button>
+            </div>
+          </div>
+          <div id="jobs-list" class="jobs-list"></div>
+        </div>
+      </section>
+
+      <!-- APPLY STUDIO -->
+      <section id="view-apply" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Target Job Posting</h2>
+            <div class="inline-row">
+              <input id="apply-url" type="url" placeholder="https://... job posting URL" class="input-wide">
+              <button class="btn btn-secondary" id="btn-fetch-url">Fetch URL</button>
+            </div>
+          </div>
+          <div class="form-grid compact">
+            <label><span>Company</span><input id="apply-company" type="text" placeholder="Acme Corp"></label>
+            <label><span>Role</span><input id="apply-role" type="text" placeholder="Senior AI Engineer"></label>
+            <label><span>Location / City</span><input id="apply-city" type="text" placeholder="Remote / City"></label>
+            <label><span>Deadline</span><input id="apply-deadline" type="date"></label>
+          </div>
+          <label class="full-width">
+            <span>Posting Text (treated strictly as untrusted input)</span>
+            <textarea id="apply-posting" rows="7" placeholder="Paste the full job description here, or fetch from URL above…"></textarea>
+          </label>
+          <div class="toolbar">
+            <button class="btn btn-secondary" id="btn-salary">Check Salary Benchmark</button>
+            <button class="btn btn-primary" id="btn-evaluate">Evaluate Fit (AI)</button>
+            <button class="btn btn-primary" id="btn-draft">Generate Tailored CV &amp; Cover Letter (AI)</button>
+            <button class="btn btn-secondary" id="btn-review">Run Reviewer Critique (AI)</button>
+          </div>
+          <div id="apply-eval-box" class="eval-box hidden"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>2. CV LaTeX (<span id="cv-filename" class="mono">cv/main_company_role.tex</span>)</h2>
+              <button class="btn btn-secondary btn-sm" id="btn-compile-cv">Compile CV (lualatex)</button>
+            </div>
+            <textarea id="cv-tex" class="code-editor" rows="16" placeholder="Tailored moderncv LaTeX will appear here…"></textarea>
+            <div id="cv-compile-status" class="compile-status"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>3. Cover Letter LaTeX (<span id="cover-filename" class="mono">cover_letters/cover_company_role.tex</span>)</h2>
+              <button class="btn btn-secondary btn-sm" id="btn-compile-cover">Compile Cover (xelatex)</button>
+            </div>
+            <textarea id="cover-tex" class="code-editor" rows="16" placeholder="Tailored cover.cls LaTeX will appear here…"></textarea>
+            <div id="cover-compile-status" class="compile-status"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>4. Save, Archive &amp; Preview</h2>
+            <div class="inline-row">
+              <button class="btn btn-secondary" id="btn-save-tex">Save .tex &amp; Archive Posting</button>
+              <button class="btn btn-primary" id="btn-save-tracker">Record in Tracker</button>
+            </div>
+          </div>
+          <div id="pdf-preview-grid" class="two-col hidden">
+            <div>
+              <h3>CV PDF Preview</h3>
+              <iframe id="cv-pdf-frame" class="pdf-frame" title="CV PDF Preview"></iframe>
+            </div>
+            <div>
+              <h3>Cover Letter PDF Preview</h3>
+              <iframe id="cover-pdf-frame" class="pdf-frame" title="Cover Letter PDF Preview"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRACKER & PREP -->
+      <section id="view-tracker" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Applications Pipeline</h2>
+            <div class="inline-row">
+              <input id="tracker-filter-q" type="search" placeholder="Search company, role, sector…">
+              <select id="tracker-filter-status">
+                <option value="">All statuses</option>
+              </select>
+              <button class="btn btn-primary" id="btn-add-app">+ Add Entry</button>
+            </div>
+          </div>
+          <div id="tracker-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE & DOCS -->
+      <section id="view-profile" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Quick Import from CV / Resume</h2>
+            <button class="btn btn-primary" id="btn-extract-profile">AI Extract into Profile</button>
+          </div>
+          <textarea id="cv-import-text" rows="5" placeholder="Paste your resume or LinkedIn summary here to auto-populate CLAUDE.md and 01-candidate-profile.md…"></textarea>
+        </div>
+
+        <div class="two-col profile-layout">
+          <div class="card">
+            <div class="card-header">
+              <h2>Profile &amp; Rubric Files</h2>
+              <button class="btn btn-primary btn-sm" id="btn-save-profile-file">Save File</button>
+            </div>
+            <div id="profile-file-tabs" class="chip-list"></div>
+            <textarea id="profile-file-editor" class="code-editor" rows="20"></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Career Documents (documents/)</h2>
+            </div>
+            <form id="doc-upload-form" class="inline-row wrap">
+              <select id="doc-folder">
+                <option value="cv">cv/</option>
+                <option value="linkedin">linkedin/</option>
+                <option value="diplomas">diplomas/</option>
+                <option value="references">references/</option>
+                <option value="projects">projects/</option>
+                <option value="postings">postings/</option>
+              </select>
+              <input id="doc-name" type="text" placeholder="filename.md or .txt">
+              <button type="submit" class="btn btn-secondary btn-sm">Save Note</button>
+            </form>
+            <textarea id="doc-content" rows="4" placeholder="Optional text/markdown note to store in documents/…" style="margin-top:8px;"></textarea>
+            <div id="documents-list" class="doc-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view">
+        <div class="card narrow">
+          <div class="card-header"><h2>AI Provider &amp; Keys</h2></div>
+          <p class="muted">Keys are stored locally in <code>.env</code> (gitignored) and never committed or sent anywhere except the selected AI provider.</p>
+          <form id="settings-form" class="stack">
+            <label>
+              <span>Active Provider</span>
+              <select id="set-provider">
+                <option value="claude_cli">Claude Code CLI (local `claude -p`, no API key required)</option>
+                <option value="anthropic">Anthropic API</option>
+                <option value="gemini">Google Gemini API</option>
+                <option value="openai">OpenAI / Compatible API</option>
+              </select>
+            </label>
+            <label>
+              <span>Model</span>
+              <input id="set-model" type="text" placeholder="Leave blank for provider default">
+            </label>
+            <label>
+              <span>Anthropic API Key <span id="hint-anthropic" class="muted"></span></span>
+              <input id="set-anthropic-key" type="password" placeholder="sk-ant-… (leave blank to keep existing)">
+            </label>
+            <label>
+              <span>Gemini API Key <span id="hint-gemini" class="muted"></span></span>
+              <input id="set-gemini-key" type="password" placeholder="AIza… (leave blank to keep existing)">
+            </label>
+            <label>
+              <span>OpenAI API Key <span id="hint-openai" class="muted"></span></span>
+              <input id="set-openai-key" type="password" placeholder="sk-… (leave blank to keep existing)">
+            </label>
+            <label>
+              <span>OpenAI Base URL</span>
+              <input id="set-openai-base" type="url" placeholder="https://api.openai.com/v1">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="modal-title">Modal</h2>
+        <button class="btn btn-ghost btn-sm" id="modal-close">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

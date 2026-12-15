@@ -52,8 +52,23 @@ describe("freehire CLI flag validation", () => {
     });
 
     test("valid integers produce no BAD_ARG", async () => {
-      const result = await runCLI(["search", "--jobage", "7", "--page", "1", "--limit", "1"]);
-      expect(parsedStderr(result.stderr).code).not.toBe("BAD_ARG");
+      const server = Bun.serve({
+        hostname: "127.0.0.1",
+        port: 0,
+        fetch() {
+          return Response.json({ data: [], meta: { total: 0 } });
+        },
+      });
+      try {
+        const result = await runCLI(
+          ["search", "--jobage", "7", "--page", "1", "--limit", "1"],
+          { FREEHIRE_API_URL: server.url.toString() },
+        );
+        expect(result.exitCode).toBe(0);
+        expect(parsedStderr(result.stderr).code).not.toBe("BAD_ARG");
+      } finally {
+        server.stop(true);
+      }
     });
   });
 
